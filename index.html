@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose Your Own Adventure Story Via Git Branches</title>
+  <meta
+    name="description"
+    content="An interactive single-page web demo showing how parallel Git branches, pull requests, and merge conflict resolution power a collaborative branching story."
+  />
+
+  <!-- Editorial serif, clean UI sans, and crisp developer monospace with instant system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle background graph-line texture for editorial-meets-developer feel -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="page-shell">
+    <!-- ================================================================
+         1. HEADER & TEAM CREDITS
+         ================================================================ -->
+    <header class="site-header">
+      <div class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Project Management with Git &amp; GitHub · Lab Demo</span>
+        <span class="eyebrow-sep" aria-hidden="true">·</span>
+        <code class="repo-chip">git-branch-adventure</code>
+      </div>
+
+      <h1 class="hero-title">Choose Your Own Adventure Story Via Git Branches</h1>
+
+      <p class="hero-subtitle">
+        In Git, a <strong>branch</strong> lets a teammate explore an alternate timeline without altering the
+        main draft. Follow each branch below to see how our team wrote parallel chapters of
+        <em>The Locked Lab</em>, resolved a real merge conflict, and merged every path into <code>main</code>.
+      </p>
+
+      <!-- Collaborator role pills — clickable shortcuts to each member's branch -->
+      <div class="team-section" aria-label="Team collaborators and roles">
+        <span class="team-label">Team &amp; Branches</span>
+        <div class="collaborator-pills">
+          <button
+            type="button"
+            class="collab-pill"
+            data-branch="main"
+            data-jump="true"
+            title="Jump to main branch"
+          >
+            <span class="pill-dot dot-main" aria-hidden="true"></span>
+            <span class="collab-name">Devayani K Kajoor</span>
+            <span class="collab-role">Repo Owner · <code>main</code> &amp; PR Merges</span>
+          </button>
+
+          <button
+            type="button"
+            class="collab-pill"
+            data-branch="choice-usb"
+            data-jump="true"
+            title="Jump to choice-usb branch"
+          >
+            <span class="pill-dot dot-usb" aria-hidden="true"></span>
+            <span class="collab-name">Apoorva S</span>
+            <span class="collab-role">Contributor · <code>choice-usb</code></span>
+          </button>
+
+          <button
+            type="button"
+            class="collab-pill"
+            data-branch="choice-window"
+            data-jump="true"
+            title="Jump to choice-window branch"
+          >
+            <span class="pill-dot dot-window" aria-hidden="true"></span>
+            <span class="collab-name">Deepthi HM</span>
+            <span class="collab-role">Contributor · <code>choice-window</code></span>
+          </button>
+
+          <button
+            type="button"
+            class="collab-pill"
+            data-branch="choice-conflict"
+            data-jump="true"
+            title="Jump to choice-conflict branch"
+          >
+            <span class="pill-dot dot-conflict" aria-hidden="true"></span>
+            <span class="collab-name">Bhavya</span>
+            <span class="collab-role">Contributor · <code>choice-conflict</code> &amp; Conflict Resolution</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================================================================
+           2. INTERACTIVE STORY & BRANCH EXPLORER
+           ================================================================ -->
+      <section class="explorer-section" aria-label="Interactive story and Git branch explorer">
+        <!-- Live SVG Git Branch Graph Card -->
+        <div class="graph-card">
+          <div class="graph-card-header">
+            <div class="graph-title-group">
+              <h2 class="section-label">Live Git Branch Graph</h2>
+              <span class="graph-hint">Click any node or decision card to inspect its timeline</span>
+            </div>
+
+            <div class="step-controls" aria-label="Timeline navigation">
+              <button type="button" class="step-btn" id="prev-step" aria-label="Previous branch step">
+                ← Prev
+              </button>
+              <span class="step-counter" id="step-counter">1 / 5</span>
+              <button type="button" class="step-btn" id="next-step" aria-label="Next branch step">
+                Next →
+              </button>
+            </div>
+          </div>
+
+          <div class="graph-scroll">
+            <svg
+              id="git-graph"
+              class="git-graph-svg"
+              viewBox="0 0 960 270"
+              role="img"
+              aria-label="Interactive Git commit graph showing main, choice-usb, choice-window, and choice-conflict branches merging back into main"
+            >
+              <!-- Populated and updated dynamically by app.js -->
+            </svg>
+          </div>
+        </div>
+
+        <!-- Decision Cards: Choose a Branch / Ending -->
+        <div class="choices-section">
+          <div class="choices-header">
+            <h2 class="section-label">Choose a Story Branch</h2>
+            <span class="choices-prompt">Chapter 1 starts on <code>main</code> — pick a path to explore</span>
+          </div>
+
+          <div class="decision-grid" id="decision-grid" role="tablist" aria-label="Story branches">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+
+        <!-- Main Explorer Detail Split: Story Card + Git Commands Panel -->
+        <div class="detail-grid" id="detail-view">
+          <!-- Left Column: Story Narrative & Optional Conflict Simulator -->
+          <article class="story-panel" id="story-panel" aria-live="polite">
+            <div class="story-panel-top">
+              <div class="story-meta-badges">
+                <span class="branch-badge" id="active-branch-badge">main</span>
+                <span class="file-chip" id="active-file-chip">story.md</span>
+                <span class="commit-chip" id="active-commit-chip">42ae035</span>
+              </div>
+
+              <div class="view-mode-toggle" role="group" aria-label="Story display format">
+                <button
+                  type="button"
+                  class="mode-btn is-active"
+                  data-view="rendered"
+                  id="view-rendered-btn"
+                >
+                  Story View
+                </button>
+                <button
+                  type="button"
+                  class="mode-btn"
+                  data-view="markdown"
+                  id="view-markdown-btn"
+                >
+                  Raw <code>.md</code>
+                </button>
+              </div>
+            </div>
+
+            <div class="story-body" id="story-body">
+              <!-- Populated dynamically by app.js -->
+            </div>
+
+            <!-- Merge Conflict Simulator (visible when exploring choice-conflict) -->
+            <div class="conflict-simulator" id="conflict-simulator" hidden>
+              <div class="conflict-header">
+                <div class="conflict-title-wrap">
+                  <span class="conflict-icon" aria-hidden="true">!</span>
+                  <div>
+                    <h3 class="conflict-title">Simulate Merge Conflict</h3>
+                    <p class="conflict-subtitle">
+                      Both <code>main</code> and <code>choice-conflict</code> modified line 2 of <code>story.md</code>.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Interactive Toggle: Conflict vs Resolved -->
+                <div class="conflict-toggle-wrap">
+                  <button
+                    type="button"
+                    class="conflict-toggle-btn is-active"
+                    id="conflict-btn-before"
+                    aria-pressed="true"
+                  >
+                    Conflict Markers
+                  </button>
+                  <button
+                    type="button"
+                    class="conflict-toggle-btn"
+                    id="conflict-btn-after"
+                    aria-pressed="false"
+                  >
+                    Resolved in <code>main</code>
+                  </button>
+                </div>
+              </div>
+
+              <div class="diff-box" id="conflict-diff-box" aria-live="polite">
+                <!-- Populated dynamically by app.js -->
+              </div>
+
+              <p class="conflict-caption" id="conflict-caption">
+                <!-- Populated dynamically by app.js -->
+              </p>
+            </div>
+
+            <!-- Final Summary Gallery (visible on Final Merged main view) -->
+            <div class="merged-files-overview" id="merged-files-overview" hidden>
+              <h3 class="overview-heading">All Story Files Now Living Together on <code>main</code></h3>
+              <div class="merged-files-grid" id="merged-files-grid">
+                <!-- Populated dynamically by app.js -->
+              </div>
+            </div>
+
+            <!-- Branch Takeaway Strip -->
+            <div class="takeaway-strip" id="takeaway-strip">
+              <span class="takeaway-label">Why this happened in Git</span>
+              <p class="takeaway-text" id="takeaway-text"></p>
+            </div>
+          </article>
+
+          <!-- Right Column: Exact Git Commands & Commit Context -->
+          <aside class="commands-panel" aria-label="Git commands for selected branch">
+            <div class="commands-panel-header">
+              <div>
+                <h3 class="commands-heading">Git Commands Used</h3>
+                <p class="commands-subheading" id="commands-subheading">
+                  Creating the opening chapter on <code>main</code>
+                </p>
+              </div>
+              <button type="button" class="copy-btn" id="copy-commands-btn" aria-label="Copy Git commands">
+                Copy
+              </button>
+            </div>
+
+            <pre class="code-block" id="commands-code-block"><code id="commands-code"></code></pre>
+
+            <div class="commit-timeline-card">
+              <h4 class="mini-label">Repository Snapshot</h4>
+              <dl class="snapshot-list" id="snapshot-list">
+                <!-- Populated dynamically by app.js -->
+              </dl>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           3. COLLAPSIBLE GIT COMMAND REFERENCE
+           ================================================================ -->
+      <section class="reference-section" aria-label="Git command reference guide">
+        <button
+          type="button"
+          class="reference-toggle"
+          id="reference-toggle"
+          aria-expanded="false"
+          aria-controls="reference-content"
+        >
+          <div class="ref-toggle-left">
+            <span class="ref-badge">Cheat Sheet</span>
+            <h2 class="ref-heading">Git Command Reference</h2>
+            <span class="ref-count">9 essential Git Bash commands</span>
+          </div>
+          <span class="ref-chevron" aria-hidden="true">▾</span>
+        </button>
+
+        <div class="reference-content" id="reference-content" hidden>
+          <div class="reference-inner">
+            <p class="reference-intro">
+              Every step of our collaborative story lab—from initializing the repository to visualizing parallel branches—uses these core Git Bash commands.
+            </p>
+            <div class="reference-grid" id="reference-grid">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================================
+         FOOTER
+         ================================================================ -->
+    <footer class="site-footer">
+      <div class="footer-left">
+        <strong>Choose Your Own Adventure Story Via Git Branches</strong>
+        <span>·</span>
+        <span>Built with pure HTML5, CSS3 &amp; vanilla JavaScript for GitHub Pages</span>
+      </div>
+      <div class="footer-right">
+        <span>Tip: Use <kbd>←</kbd> / <kbd>→</kbd> arrow keys to step through branches</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
