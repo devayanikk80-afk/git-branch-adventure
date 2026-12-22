@@ -3,316 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Choose Your Own Adventure Story Via Git Branches</title>
+  <title>THE LOCKED LAB — Escape via Git Branches</title>
   <meta
     name="description"
-    content="An interactive single-page web demo showing how parallel Git branches, pull requests, and merge conflict resolution power a collaborative branching story."
+    content="An atmospheric indie text-adventure game powered by real repository Markdown files and Git branches."
   />
 
-  <!-- Editorial serif, clean UI sans, and crisp developer monospace with instant system fallbacks -->
+  <!-- Crisp display, UI, and terminal monospace fonts with fast system fallbacks -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <!-- Subtle background graph-line texture for editorial-meets-developer feel -->
-  <div class="bg-grid" aria-hidden="true"></div>
+<body data-branch="main" data-screen="title">
+  <!-- Ambient Atmospheric Background Layers (Pure CSS) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+    <div class="scanline-overlay"></div>
+    <div class="vignette"></div>
+  </div>
 
-  <div class="page-shell">
-    <!-- ================================================================
-         1. HEADER & TEAM CREDITS
-         ================================================================ -->
-    <header class="site-header">
-      <div class="eyebrow">
-        <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span>Project Management with Git &amp; GitHub · Lab Demo</span>
-        <span class="eyebrow-sep" aria-hidden="true">·</span>
-        <code class="repo-chip">git-branch-adventure</code>
+  <!-- Toast Notification (Item Acquired / Ending Unlocked / Status) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ======================================================================
+       SCREEN 1: CINEMATIC TITLE SCREEN
+       ====================================================================== -->
+  <section class="title-screen" id="title-screen" aria-label="Game start screen">
+    <div class="title-card">
+      <div class="title-status-row">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span class="status-text">LAB TERMINAL // LOCKDOWN ACTIVE</span>
+        <span class="status-endings" id="title-endings-pill">0 / 4 Endings</span>
       </div>
 
-      <h1 class="hero-title">Choose Your Own Adventure Story Via Git Branches</h1>
+      <h1 class="game-title" data-text="THE LOCKED LAB">THE LOCKED LAB</h1>
+      <p class="game-subtitle">Escape via Git Branches</p>
 
-      <p class="hero-subtitle">
-        In Git, a <strong>branch</strong> lets a teammate explore an alternate timeline without altering the
-        main draft. Follow each branch below to see how our team wrote parallel chapters of
-        <em>The Locked Lab</em>, resolved a real merge conflict, and merged every path into <code>main</code>.
+      <p class="title-blurb">
+        Midnight. The lab door sealed shut behind you. A glowing USB drive hums on the desk,
+        the window stands ajar, and somewhere behind the bookshelf another timeline is waiting.
       </p>
 
-      <!-- Collaborator role pills — clickable shortcuts to each member's branch -->
-      <div class="team-section" aria-label="Team collaborators and roles">
-        <span class="team-label">Team &amp; Branches</span>
-        <div class="collaborator-pills">
-          <button
-            type="button"
-            class="collab-pill"
-            data-branch="main"
-            data-jump="true"
-            title="Jump to main branch"
-          >
-            <span class="pill-dot dot-main" aria-hidden="true"></span>
-            <span class="collab-name">Devayani K Kajoor</span>
-            <span class="collab-role">Repo Owner · <code>main</code> &amp; PR Merges</span>
-          </button>
+      <div class="title-actions">
+        <button type="button" class="play-btn" id="play-btn">
+          <span>PLAY GAME</span>
+          <span class="play-arrow" aria-hidden="true">▸</span>
+        </button>
+        <button type="button" class="ghost-btn" id="title-timeline-btn">
+          View Timeline
+        </button>
+      </div>
 
-          <button
-            type="button"
-            class="collab-pill"
-            data-branch="choice-usb"
-            data-jump="true"
-            title="Jump to choice-usb branch"
-          >
-            <span class="pill-dot dot-usb" aria-hidden="true"></span>
-            <span class="collab-name">Apoorva S</span>
-            <span class="collab-role">Contributor · <code>choice-usb</code></span>
+      <!-- Branch Quick-Select for Demo / Instant Replay -->
+      <div class="quick-select" aria-label="Quick start on a specific Git branch">
+        <span class="quick-label">Jump straight to branch</span>
+        <div class="quick-pills">
+          <button type="button" class="quick-pill" data-branch="main">
+            <span class="dot dot-main" aria-hidden="true"></span>
+            <span>main</span>
+            <small>Devayani</small>
           </button>
-
-          <button
-            type="button"
-            class="collab-pill"
-            data-branch="choice-window"
-            data-jump="true"
-            title="Jump to choice-window branch"
-          >
-            <span class="pill-dot dot-window" aria-hidden="true"></span>
-            <span class="collab-name">Deepthi HM</span>
-            <span class="collab-role">Contributor · <code>choice-window</code></span>
+          <button type="button" class="quick-pill" data-branch="choice-usb">
+            <span class="dot dot-usb" aria-hidden="true"></span>
+            <span>choice-usb</span>
+            <small>Apoorva</small>
           </button>
-
-          <button
-            type="button"
-            class="collab-pill"
-            data-branch="choice-conflict"
-            data-jump="true"
-            title="Jump to choice-conflict branch"
-          >
-            <span class="pill-dot dot-conflict" aria-hidden="true"></span>
-            <span class="collab-name">Bhavya</span>
-            <span class="collab-role">Contributor · <code>choice-conflict</code> &amp; Conflict Resolution</span>
+          <button type="button" class="quick-pill" data-branch="choice-window">
+            <span class="dot dot-window" aria-hidden="true"></span>
+            <span>choice-window</span>
+            <small>Deepthi</small>
+          </button>
+          <button type="button" class="quick-pill" data-branch="choice-conflict">
+            <span class="dot dot-conflict" aria-hidden="true"></span>
+            <span>choice-conflict</span>
+            <small>Bhavya</small>
           </button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 2: ACTIVE GAME SHELL
+       ====================================================================== -->
+  <div class="game-shell" id="game-shell" hidden>
+    <!-- Top HUD Bar -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <button type="button" class="hud-brand" id="hud-home-btn" title="Return to Title Screen">
+          <span class="hud-brand-dot" aria-hidden="true"></span>
+          <span>THE LOCKED LAB</span>
+        </button>
+
+        <div class="hud-branch-badge" id="hud-branch-badge" aria-label="Current branch and author">
+          <span class="branch-dot" aria-hidden="true"></span>
+          <span class="branch-name" id="hud-branch-name">main</span>
+          <span class="branch-sep" aria-hidden="true">·</span>
+          <span class="branch-author" id="hud-branch-author">Devayani</span>
+        </div>
+      </div>
+
+      <!-- Inventory Slots -->
+      <div class="hud-inventory" id="hud-inventory" aria-label="Inventory items">
+        <span class="hud-inv-label">INV</span>
+        <div class="inv-slot" data-item="usb" title="Empty slot">
+          <span class="inv-icon" aria-hidden="true">⬡</span>
+        </div>
+        <div class="inv-slot" data-item="keycard" title="Empty slot">
+          <span class="inv-icon" aria-hidden="true">▭</span>
+        </div>
+        <div class="inv-slot" data-item="paperclip" title="Empty slot">
+          <span class="inv-icon" aria-hidden="true">⟜</span>
+        </div>
+      </div>
+
+      <!-- Progress & Utility Controls -->
+      <div class="hud-right">
+        <div class="hud-progress" id="hud-progress" title="Unique endings unlocked">
+          <span class="prog-label">Endings Found:</span>
+          <strong id="hud-endings-count">0 / 4</strong>
+        </div>
+
+        <button type="button" class="hud-btn" id="timeline-btn" title="View Branch Timeline">
+          <span>Timeline</span>
+        </button>
+
+        <button
+          type="button"
+          class="hud-btn"
+          id="source-btn"
+          aria-expanded="false"
+          aria-controls="source-drawer"
+          title="Inspect exact Markdown source file"
+        >
+          <span>&lt;/&gt; Source</span>
+        </button>
+
+        <button
+          type="button"
+          class="hud-icon-btn"
+          id="audio-btn"
+          aria-label="Toggle sound effects"
+          title="Mute / Unmute Sound"
+        >
+          <span id="audio-icon" aria-hidden="true">♪</span>
+        </button>
       </div>
     </header>
 
-    <main>
-      <!-- ================================================================
-           2. INTERACTIVE STORY & BRANCH EXPLORER
-           ================================================================ -->
-      <section class="explorer-section" aria-label="Interactive story and Git branch explorer">
-        <!-- Live SVG Git Branch Graph Card -->
-        <div class="graph-card">
-          <div class="graph-card-header">
-            <div class="graph-title-group">
-              <h2 class="section-label">Live Git Branch Graph</h2>
-              <span class="graph-hint">Click any node or decision card to inspect its timeline</span>
-            </div>
-
-            <div class="step-controls" aria-label="Timeline navigation">
-              <button type="button" class="step-btn" id="prev-step" aria-label="Previous branch step">
-                ← Prev
-              </button>
-              <span class="step-counter" id="step-counter">1 / 5</span>
-              <button type="button" class="step-btn" id="next-step" aria-label="Next branch step">
-                Next →
-              </button>
-            </div>
+    <!-- Main Centered Story Card Stage -->
+    <main class="game-stage">
+      <!-- Unobtrusive Source File Panel (toggled via </> Source button) -->
+      <aside class="source-drawer" id="source-drawer" hidden aria-label="Repository Markdown source">
+        <div class="source-header">
+          <div class="source-meta">
+            <code id="source-file-name">story.md</code>
+            <span class="source-sep">·</span>
+            <span id="source-branch-info">branch: main</span>
+            <span class="source-sep">·</span>
+            <span id="source-author-info">Devayani K Kajoor</span>
+            <span class="source-tag" id="source-origin-tag">offline fallback</span>
           </div>
+          <button type="button" class="source-close" id="source-close-btn" aria-label="Close source panel">
+            ✕
+          </button>
+        </div>
+        <pre class="source-code" id="source-code-body"></pre>
+      </aside>
 
-          <div class="graph-scroll">
-            <svg
-              id="git-graph"
-              class="git-graph-svg"
-              viewBox="0 0 960 270"
-              role="img"
-              aria-label="Interactive Git commit graph showing main, choice-usb, choice-window, and choice-conflict branches merging back into main"
-            >
-              <!-- Populated and updated dynamically by app.js -->
-            </svg>
-          </div>
+      <!-- Primary Interactive Scene Card -->
+      <article class="scene-card" id="scene-card" aria-live="polite">
+        <div class="scene-top-row">
+          <span class="scene-kicker" id="scene-kicker">CHAPTER 01 // MAIN BRANCH</span>
+          <span class="scene-skip-hint" id="scene-skip-hint">Click text to skip</span>
         </div>
 
-        <!-- Decision Cards: Choose a Branch / Ending -->
-        <div class="choices-section">
-          <div class="choices-header">
-            <h2 class="section-label">Choose a Story Branch</h2>
-            <span class="choices-prompt">Chapter 1 starts on <code>main</code> — pick a path to explore</span>
-          </div>
+        <h2 class="scene-title" id="scene-title">The Locked Lab</h2>
 
-          <div class="decision-grid" id="decision-grid" role="tablist" aria-label="Story branches">
-            <!-- Populated dynamically by app.js -->
-          </div>
-        </div>
-
-        <!-- Main Explorer Detail Split: Story Card + Git Commands Panel -->
-        <div class="detail-grid" id="detail-view">
-          <!-- Left Column: Story Narrative & Optional Conflict Simulator -->
-          <article class="story-panel" id="story-panel" aria-live="polite">
-            <div class="story-panel-top">
-              <div class="story-meta-badges">
-                <span class="branch-badge" id="active-branch-badge">main</span>
-                <span class="file-chip" id="active-file-chip">story.md</span>
-                <span class="commit-chip" id="active-commit-chip">42ae035</span>
-              </div>
-
-              <div class="view-mode-toggle" role="group" aria-label="Story display format">
-                <button
-                  type="button"
-                  class="mode-btn is-active"
-                  data-view="rendered"
-                  id="view-rendered-btn"
-                >
-                  Story View
-                </button>
-                <button
-                  type="button"
-                  class="mode-btn"
-                  data-view="markdown"
-                  id="view-markdown-btn"
-                >
-                  Raw <code>.md</code>
-                </button>
-              </div>
-            </div>
-
-            <div class="story-body" id="story-body">
-              <!-- Populated dynamically by app.js -->
-            </div>
-
-            <!-- Merge Conflict Simulator (visible when exploring choice-conflict) -->
-            <div class="conflict-simulator" id="conflict-simulator" hidden>
-              <div class="conflict-header">
-                <div class="conflict-title-wrap">
-                  <span class="conflict-icon" aria-hidden="true">!</span>
-                  <div>
-                    <h3 class="conflict-title">Simulate Merge Conflict</h3>
-                    <p class="conflict-subtitle">
-                      Both <code>main</code> and <code>choice-conflict</code> modified line 2 of <code>story.md</code>.
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Interactive Toggle: Conflict vs Resolved -->
-                <div class="conflict-toggle-wrap">
-                  <button
-                    type="button"
-                    class="conflict-toggle-btn is-active"
-                    id="conflict-btn-before"
-                    aria-pressed="true"
-                  >
-                    Conflict Markers
-                  </button>
-                  <button
-                    type="button"
-                    class="conflict-toggle-btn"
-                    id="conflict-btn-after"
-                    aria-pressed="false"
-                  >
-                    Resolved in <code>main</code>
-                  </button>
-                </div>
-              </div>
-
-              <div class="diff-box" id="conflict-diff-box" aria-live="polite">
-                <!-- Populated dynamically by app.js -->
-              </div>
-
-              <p class="conflict-caption" id="conflict-caption">
-                <!-- Populated dynamically by app.js -->
-              </p>
-            </div>
-
-            <!-- Final Summary Gallery (visible on Final Merged main view) -->
-            <div class="merged-files-overview" id="merged-files-overview" hidden>
-              <h3 class="overview-heading">All Story Files Now Living Together on <code>main</code></h3>
-              <div class="merged-files-grid" id="merged-files-grid">
-                <!-- Populated dynamically by app.js -->
-              </div>
-            </div>
-
-            <!-- Branch Takeaway Strip -->
-            <div class="takeaway-strip" id="takeaway-strip">
-              <span class="takeaway-label">Why this happened in Git</span>
-              <p class="takeaway-text" id="takeaway-text"></p>
-            </div>
-          </article>
-
-          <!-- Right Column: Exact Git Commands & Commit Context -->
-          <aside class="commands-panel" aria-label="Git commands for selected branch">
-            <div class="commands-panel-header">
-              <div>
-                <h3 class="commands-heading">Git Commands Used</h3>
-                <p class="commands-subheading" id="commands-subheading">
-                  Creating the opening chapter on <code>main</code>
-                </p>
-              </div>
-              <button type="button" class="copy-btn" id="copy-commands-btn" aria-label="Copy Git commands">
-                Copy
-              </button>
-            </div>
-
-            <pre class="code-block" id="commands-code-block"><code id="commands-code"></code></pre>
-
-            <div class="commit-timeline-card">
-              <h4 class="mini-label">Repository Snapshot</h4>
-              <dl class="snapshot-list" id="snapshot-list">
-                <!-- Populated dynamically by app.js -->
-              </dl>
-            </div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           3. COLLAPSIBLE GIT COMMAND REFERENCE
-           ================================================================ -->
-      <section class="reference-section" aria-label="Git command reference guide">
-        <button
-          type="button"
-          class="reference-toggle"
-          id="reference-toggle"
-          aria-expanded="false"
-          aria-controls="reference-content"
+        <!-- Typewriter Narrative Box -->
+        <div
+          class="narrative-box"
+          id="narrative-box"
+          role="region"
+          aria-label="Story text (click to skip typing)"
+          tabindex="0"
         >
-          <div class="ref-toggle-left">
-            <span class="ref-badge">Cheat Sheet</span>
-            <h2 class="ref-heading">Git Command Reference</h2>
-            <span class="ref-count">9 essential Git Bash commands</span>
-          </div>
-          <span class="ref-chevron" aria-hidden="true">▾</span>
-        </button>
-
-        <div class="reference-content" id="reference-content" hidden>
-          <div class="reference-inner">
-            <p class="reference-intro">
-              Every step of our collaborative story lab—from initializing the repository to visualizing parallel branches—uses these core Git Bash commands.
-            </p>
-            <div class="reference-grid" id="reference-grid">
-              <!-- Populated dynamically by app.js -->
-            </div>
-          </div>
+          <div class="narrative-text" id="narrative-text"></div>
         </div>
-      </section>
-    </main>
 
-    <!-- ================================================================
-         FOOTER
-         ================================================================ -->
-    <footer class="site-footer">
-      <div class="footer-left">
-        <strong>Choose Your Own Adventure Story Via Git Branches</strong>
-        <span>·</span>
-        <span>Built with pure HTML5, CSS3 &amp; vanilla JavaScript for GitHub Pages</span>
-      </div>
-      <div class="footer-right">
-        <span>Tip: Use <kbd>←</kbd> / <kbd>→</kbd> arrow keys to step through branches</span>
-      </div>
-    </footer>
+        <!-- Optional Scene Module: Real Repo Quote / Conflict Glitch / Keypad Puzzle -->
+        <div class="scene-widget" id="scene-widget" hidden></div>
+
+        <!-- Ending Banner (shown only on Ending scenes) -->
+        <div class="ending-banner" id="ending-banner" hidden>
+          <span class="ending-kicker" id="ending-kicker">ENDING UNLOCKED</span>
+          <h3 class="ending-name" id="ending-name">Root Access</h3>
+          <p class="ending-sub" id="ending-sub"></p>
+        </div>
+
+        <!-- Action / Decision Choices -->
+        <div class="choices-wrap" id="choices-wrap">
+          <div class="choices-list" id="choices-list"></div>
+        </div>
+
+        <!-- Bottom Scene Controls -->
+        <div class="scene-footer">
+          <button type="button" class="scene-util-btn" id="restart-btn">
+            ↺ Restart Chapter 1
+          </button>
+          <button type="button" class="scene-util-btn" id="footer-timeline-btn">
+            ⑂ Open Branch Map
+          </button>
+        </div>
+      </article>
+    </main>
   </div>
 
-  <script src="app.js"></script>
+  <!-- ======================================================================
+       MODAL: VISUAL BRANCH TIMELINE & ENDINGS TRACKER
+       ====================================================================== -->
+  <div class="modal-backdrop" id="timeline-modal" hidden role="dialog" aria-modal="true" aria-labelledby="timeline-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">GIT BRANCH MAP</span>
+          <h2 class="modal-title" id="timeline-modal-title">Timeline &amp; Unlocked Endings</h2>
+        </div>
+        <button type="button" class="modal-close" id="timeline-close-btn" aria-label="Close timeline">
+          ✕
+        </button>
+      </div>
+
+      <p class="modal-desc">
+        Click any branch node to jump straight into that timeline and discover all 4 endings.
+      </p>
+
+      <!-- Visual SVG Branch Graph -->
+      <div class="timeline-graph-wrap">
+        <svg class="timeline-svg" viewBox="0 0 720 190" aria-hidden="true">
+          <!-- Branch connections -->
+          <path d="M 90 95 L 615 95" class="tl-line tl-main" />
+          <path d="M 90 95 C 145 95, 165 36, 230 36 L 430 36 C 485 36, 515 95, 570 95" class="tl-line tl-usb" />
+          <path d="M 90 95 C 145 95, 165 154, 230 154 L 430 154 C 485 154, 515 95, 570 95" class="tl-line tl-window" />
+          <path d="M 275 95 L 350 95" class="tl-line tl-conflict" stroke-dasharray="5 4" />
+
+          <!-- Nodes -->
+          <circle cx="90" cy="95" r="9" class="tl-node tl-node-main" />
+          <text x="90" y="122" text-anchor="middle" class="tl-label">Ch. 1</text>
+
+          <circle cx="330" cy="36" r="9" class="tl-node tl-node-usb" />
+          <text x="330" y="19" text-anchor="middle" class="tl-label">choice-usb</text>
+
+          <circle cx="330" cy="154" r="9" class="tl-node tl-node-window" />
+          <text x="330" y="177" text-anchor="middle" class="tl-label">choice-window</text>
+
+          <circle cx="350" cy="95" r="9" class="tl-node tl-node-conflict" />
+          <text x="350" y="76" text-anchor="middle" class="tl-label">CONFLICT</text>
+
+          <circle cx="615" cy="95" r="11" class="tl-node tl-node-merged" />
+          <text x="615" y="124" text-anchor="middle" class="tl-label">MERGED</text>
+        </svg>
+      </div>
+
+      <!-- Interactive Branch & Ending Cards -->
+      <div class="timeline-cards" id="timeline-cards"></div>
+
+      <div class="modal-footer">
+        <span class="modal-progress-text" id="modal-progress-text">Endings unlocked: 0 / 4</span>
+        <button type="button" class="reset-btn" id="reset-progress-btn">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
